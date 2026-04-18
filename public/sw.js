@@ -1,61 +1,41 @@
-const CACHE_NAME = 'pwa-react-v2';
-const ASSETS = [
-  '/',
-  '/index.html',
-  '/src/main.jsx',
-  '/src/App.jsx',
-  '/app.js',
-  '/manifest.json'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            console.log('Service Worker: Clearing Old Cache');
-            return caches.delete(cache);
-          }
-        })
-      );
-    })
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request)
-      .then((response) => response || fetch(event.request))
-  );
-});
-
+/**
+ * Listen for the push event and show a notification.
+ */
 self.addEventListener('push', (event) => {
-  const data = event.data ? event.data.json() : { title: 'Notification', body: 'New update available!' };
-  console.log(data);
+  console.log('[Service Worker] Push Received.');
+
+  let data = { title: 'New Message', body: 'You have a new notification.' };
+
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch (e) {
+      data.body = event.data.text();
+    }
+  }
+
+  console.log('[Service Worker] Notification Data:', data);
 
   const options = {
     body: data.body,
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
-    vibrate: [100, 50, 100],
-    data: { url: self.location.origin }
+    icon: '/icon-192x192.png', // Replace with your actual icon path
+    badge: '/badge-72x72.png', // Replace with your actual badge path
+    data: {
+      url: data.url || '/'
+    }
   };
 
-  console.log(data.title);
-
-  event.waitUntil(self.registration.showNotification(data.title, options));
+  event.waitUntil(
+    self.registration.showNotification(data.title, options)
+      .then(() => console.log('[Service Worker] Notification shown.'))
+      .catch((err) => console.error('[Service Worker] Error showing notification:', err))
+  );
 });
 
+/**
+ * Handle notification click events (e.g., opening a specific URL).
+ */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  // Opens the app or focuses an existing window
   event.waitUntil(clients.openWindow(event.notification.data.url));
 });

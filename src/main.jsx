@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
-import { registerServiceWorker, requestNotificationPermission } from '../app.js';
+import { registerServiceWorker } from '../app.js';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -10,4 +10,3 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 );
 
 registerServiceWorker();
-requestNotificationPermission();

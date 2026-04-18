@@ -9,17 +9,3 @@ export function registerServiceWorker() {
         });
     }
 }
-
-export async function requestNotificationPermission() {
-    if (!('Notification' in window)) {
-        console.log('This browser does not support notifications.');
-        return;
-    }
-
-    const permission = await Notification.requestPermission();
-    if (permission === 'granted') {
-        console.log('Notification permission granted.');
-    } else {
-        console.warn('Notification permission denied.');
-    }
-}
